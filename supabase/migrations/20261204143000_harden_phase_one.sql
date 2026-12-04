@@ -1,0 +1,38 @@
+create index if not exists activity_logs_actor_idx on public.activity_logs(actor_id);
+create index if not exists activity_logs_workspace_idx on public.activity_logs(workspace_id);
+create index if not exists documents_uploaded_by_idx on public.documents(uploaded_by);
+create index if not exists events_venue_idx on public.events(venue_id);
+create index if not exists events_workspace_idx on public.events(workspace_id);
+create index if not exists expenses_category_idx on public.expenses(category_id);
+create index if not exists expenses_quotation_idx on public.expenses(quotation_id);
+create index if not exists expenses_responsible_user_idx on public.expenses(responsible_user_id);
+create index if not exists expenses_vendor_idx on public.expenses(vendor_id);
+create index if not exists guests_household_idx on public.guests(household_id);
+create index if not exists households_workspace_idx on public.households(workspace_id);
+create index if not exists payments_expense_idx on public.payments(expense_id);
+create index if not exists quotations_vendor_idx on public.quotations(vendor_id);
+create index if not exists quotations_venue_idx on public.quotations(venue_id);
+create index if not exists quotations_workspace_idx on public.quotations(workspace_id);
+create index if not exists task_dependencies_depends_on_idx on public.task_dependencies(depends_on_id);
+create index if not exists tasks_assigned_to_idx on public.tasks(assigned_to);
+create index if not exists tasks_parent_idx on public.tasks(parent_id);
+create index if not exists venues_workspace_idx on public.venues(workspace_id);
+create index if not exists workspace_members_user_idx on public.workspace_members(user_id);
+create index if not exists workspaces_created_by_idx on public.workspaces(created_by);
+
+create function private.is_workspace_owner(target uuid) returns boolean language sql stable security definer set search_path='' as $$ select (select auth.uid()) is not null and exists(select 1 from public.workspace_members wm where wm.workspace_id=target and wm.user_id=(select auth.uid()) and wm.role='owner') $$;
+revoke all on function private.is_workspace_owner(uuid) from public;
+grant execute on function private.is_workspace_owner(uuid) to authenticated;
+create policy workspace_create on public.workspaces for insert to authenticated with check(created_by=(select auth.uid()));
+create policy workspace_creator_read on public.workspaces for select to authenticated using(created_by=(select auth.uid()));
+create policy workspace_delete on public.workspaces for delete to authenticated using(private.is_workspace_owner(id));
+create policy members_create_owner on public.workspace_members for insert to authenticated with check(user_id=(select auth.uid()) and role='owner' and exists(select 1 from public.workspaces w where w.id=workspace_id and w.created_by=(select auth.uid())));
+create policy members_owner_insert on public.workspace_members for insert to authenticated with check(private.is_workspace_owner(workspace_id));
+create policy members_owner_update on public.workspace_members for update to authenticated using(private.is_workspace_owner(workspace_id)) with check(private.is_workspace_owner(workspace_id));
+create policy members_owner_delete on public.workspace_members for delete to authenticated using(private.is_workspace_owner(workspace_id));
+
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('wedding-documents','wedding-documents',false,52428800,array['application/pdf','image/jpeg','image/png','image/webp','text/csv']) on conflict(id) do update set public=false,file_size_limit=excluded.file_size_limit,allowed_mime_types=excluded.allowed_mime_types;
+create policy wedding_documents_read on storage.objects for select to authenticated using(bucket_id='wedding-documents' and exists(select 1 from public.workspace_members wm where wm.user_id=(select auth.uid()) and wm.workspace_id::text=(storage.foldername(name))[1]));
+create policy wedding_documents_insert on storage.objects for insert to authenticated with check(bucket_id='wedding-documents' and exists(select 1 from public.workspace_members wm where wm.user_id=(select auth.uid()) and wm.role in ('owner','partner') and wm.workspace_id::text=(storage.foldername(name))[1]));
+create policy wedding_documents_update on storage.objects for update to authenticated using(bucket_id='wedding-documents' and exists(select 1 from public.workspace_members wm where wm.user_id=(select auth.uid()) and wm.role in ('owner','partner') and wm.workspace_id::text=(storage.foldername(name))[1])) with check(bucket_id='wedding-documents' and exists(select 1 from public.workspace_members wm where wm.user_id=(select auth.uid()) and wm.role in ('owner','partner') and wm.workspace_id::text=(storage.foldername(name))[1]));
+create policy wedding_documents_delete on storage.objects for delete to authenticated using(bucket_id='wedding-documents' and exists(select 1 from public.workspace_members wm where wm.user_id=(select auth.uid()) and wm.role in ('owner','partner') and wm.workspace_id::text=(storage.foldername(name))[1]));

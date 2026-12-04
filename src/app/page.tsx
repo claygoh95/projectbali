@@ -1,2 +1,2 @@
-import { WeddingApp } from "@/components/wedding-app";
-export default function Home() { return <WeddingApp />; }
+import { AuthGate } from "@/components/auth-gate";
+export default function Home() { return <AuthGate />; }

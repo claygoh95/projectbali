@@ -5,11 +5,11 @@
 - [x] Application shell, responsive navigation and premium visual system
 - [x] Dynamic overview metrics and charts
 - [x] Budget, venue, vendor, payment, guest and task interfaces
-- [x] Browser-persistent demonstration CRUD
+- [x] Authenticated Supabase persistence for core CRUD
 - [x] Normalised Supabase schema, RLS policies and environment contract
-- [ ] Provision isolated Supabase project and apply migration
-- [ ] Wire remote Auth and database CRUD
-- [ ] Private document bucket and policies
+- [x] Provision isolated Supabase project and apply migration
+- [x] Wire remote Auth and database CRUD
+- [x] Private document bucket and policies
 - [ ] Automated cross-workspace isolation tests
 
 ## Phase 2

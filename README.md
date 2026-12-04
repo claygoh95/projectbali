@@ -4,7 +4,7 @@ A private, full-stack destination wedding planning platform for a Bali wedding. 
 
 ## Current operating mode
 
-The UI is functional in **demo mode** and persists additions and settings in browser storage. The sample venue and vendor records are fictional planning concepts, not factual recommendations. A dedicated remote Supabase project has not been provisioned, so no existing Supabase resource is touched.
+The application is connected to its own Singapore-region Supabase project. Authentication, workspace settings, expenses, guests and tasks persist in PostgreSQL behind Row-Level Security. The sample venue and vendor cards remain fictional planning concepts, not factual recommendations.
 
 ## Run locally
 
@@ -16,7 +16,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`. Supabase environment values are optional while using demo mode.
+Open `http://localhost:3000`, create an account, and confirm the verification email from Supabase. Your first successful sign-in creates a private owner workspace automatically.
 
 ## Quality checks
 
@@ -30,11 +30,7 @@ The build uses webpack because the current execution sandbox prevents Turbopack 
 
 ## Supabase setup
 
-1. Create a dedicated Supabase project; do not reuse an unrelated database.
-2. Apply `supabase/migrations/20261203180000_initial_phase_one.sql` through the Supabase migration workflow.
-3. Run Supabase security and performance advisors and resolve findings.
-4. Copy the project URL and publishable key into `.env.local`.
-5. Create a private `wedding-documents` bucket and add workspace-path Storage policies before enabling uploads.
+The dedicated `project-bali` project is provisioned and the committed migrations have been applied. `.env.example` contains the browser-safe project URL and publishable key. Copy it to `.env.local` for local development, and add the same two variables to the Vercel project settings for deployment.
 
 Only the publishable key belongs in the browser. Never add a service-role key or database password to a `NEXT_PUBLIC_` variable.
 
